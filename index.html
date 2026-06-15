@@ -1,0 +1,1353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura — Scent Your Story</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: "#FEF9F3",
+              beige: "#F5ECD7",
+              peach: "#FDE2D4",
+              "peach-deep": "#FAD4C0",
+              sage: "#C5CFC0",
+              "sage-soft": "#DCE5D8",
+              gold: "#E8D5A3",
+              "gold-deep": "#D4B87A",
+              warmbrown: "#3D2E1E",
+              "warmbrown-light": "#5C4033",
+            },
+            fontFamily: {
+              serif: ["Playfair Display", "Georgia", "serif"],
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            borderRadius: {
+              "asymmetric-1": "40px 20px 60px 30px",
+              "asymmetric-2": "20px 50px 25px 45px",
+              "asymmetric-3": "50px 30px 40px 20px",
+              "asymmetric-4": "30px 55px 20px 50px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --cream: #fef9f3;
+        --beige: #f5ecd7;
+        --peach: #fde2d4;
+        --peach-deep: #fad4c0;
+        --sage: #c5cfc0;
+        --sage-soft: #dce5d8;
+        --gold: #e8d5a3;
+        --gold-deep: #d4b87a;
+        --warmbrown: #3d2e1e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--cream);
+        color: var(--warmbrown);
+        font-family: "Inter", system-ui, sans-serif;
+        cursor: none;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      /* Custom cursor dot */
+      .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        background: radial-gradient(
+          circle,
+          rgba(232, 213, 163, 0.9) 0%,
+          rgba(250, 212, 192, 0.5) 40%,
+          transparent 70%
+        );
+        box-shadow:
+          0 0 25px 8px rgba(232, 213, 163, 0.55),
+          0 0 50px 18px rgba(250, 200, 175, 0.3);
+        transition:
+          width 0.15s ease,
+          height 0.15s ease,
+          background 0.2s ease;
+        transform: translate(-50%, -50%);
+        will-change: left, top;
+      }
+
+      .custom-cursor.pointer-hover {
+        width: 28px;
+        height: 28px;
+        background: radial-gradient(
+          circle,
+          rgba(212, 184, 122, 0.95) 0%,
+          rgba(245, 190, 165, 0.6) 40%,
+          transparent 70%
+        );
+        box-shadow:
+          0 0 35px 14px rgba(212, 184, 122, 0.65),
+          0 0 60px 24px rgba(245, 190, 165, 0.4);
+      }
+
+      /* Cursor trail canvas */
+      #cursor-trail-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 99998;
+      }
+
+      /* For touch devices, show default cursor */
+      @media (pointer: coarse) {
+        body {
+          cursor: auto;
+        }
+        .custom-cursor {
+          display: none;
+        }
+        #cursor-trail-canvas {
+          display: none;
+        }
+      }
+
+      /* Glassmorphism utility */
+      .glass {
+        background: rgba(254, 249, 243, 0.55);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .glass-strong {
+        background: rgba(254, 249, 243, 0.7);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+      }
+
+      /* Wide colored shadows */
+      .shadow-peach {
+        box-shadow:
+          0 20px 70px -15px rgba(245, 190, 170, 0.45),
+          0 5px 20px -5px rgba(210, 160, 140, 0.2);
+      }
+      .shadow-sage {
+        box-shadow:
+          0 20px 70px -15px rgba(165, 195, 160, 0.4),
+          0 5px 20px -5px rgba(150, 180, 145, 0.18);
+      }
+      .shadow-gold {
+        box-shadow:
+          0 20px 70px -15px rgba(210, 185, 140, 0.45),
+          0 5px 20px -5px rgba(190, 165, 120, 0.22);
+      }
+      .shadow-peach-wide {
+        box-shadow:
+          0 30px 90px -20px rgba(245, 190, 170, 0.5),
+          0 10px 30px -8px rgba(210, 160, 140, 0.25);
+      }
+
+      /* Animated gradient background */
+      .animated-gradient-bg {
+        background: linear-gradient(
+          135deg,
+          #fef9f3 0%,
+          #fdf3e8 15%,
+          #fde8d8 30%,
+          #f5ecd7 45%,
+          #edf2e8 60%,
+          #f5ecd7 75%,
+          #fdf3e8 90%,
+          #fef9f3 100%
+        );
+        background-size: 400% 400%;
+        animation: gradientShift 14s ease-in-out infinite;
+      }
+
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        25% {
+          background-position: 100% 30%;
+        }
+        50% {
+          background-position: 100% 70%;
+        }
+        75% {
+          background-position: 0% 70%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      /* Scroll fade-up animation */
+      .fade-up {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Stagger delays for bento cards */
+      .fade-up-delay-1 {
+        transition-delay: 0.05s;
+      }
+      .fade-up-delay-2 {
+        transition-delay: 0.15s;
+      }
+      .fade-up-delay-3 {
+        transition-delay: 0.25s;
+      }
+      .fade-up-delay-4 {
+        transition-delay: 0.35s;
+      }
+
+      /* Navbar scrolled state */
+      .navbar-scrolled {
+        background: rgba(254, 249, 243, 0.8) !important;
+        backdrop-filter: blur(22px) !important;
+        -webkit-backdrop-filter: blur(22px) !important;
+        box-shadow: 0 4px 30px rgba(180, 160, 140, 0.15);
+      }
+
+      /* Bento card hover */
+      .bento-card {
+        transition:
+          transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          box-shadow 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .bento-card:hover {
+        transform: translateY(-6px);
+      }
+
+      /* Mobile menu */
+      .mobile-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .mobile-menu.open {
+        max-height: 300px;
+      }
+
+      /* Hero floating orbs */
+      .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(60px);
+        opacity: 0.35;
+        animation: orbFloat 8s ease-in-out infinite;
+      }
+      .hero-orb:nth-child(2) {
+        animation-delay: -4s;
+        animation-duration: 10s;
+      }
+
+      @keyframes orbFloat {
+        0%,
+        100% {
+          transform: translate(0, 0) scale(1);
+        }
+        25% {
+          transform: translate(30px, -25px) scale(1.08);
+        }
+        50% {
+          transform: translate(-15px, -40px) scale(0.94);
+        }
+        75% {
+          transform: translate(-25px, 10px) scale(1.05);
+        }
+      }
+
+      /* SVG perfume bottle subtle shimmer */
+      .perfume-shimmer {
+        animation: shimmer 3s ease-in-out infinite;
+      }
+      @keyframes shimmer {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 0.85;
+        }
+      }
+      .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 100%;
+        max-width: 420px;
+        height: 100vh;
+        background: rgba(254, 249, 243, 0.95);
+        backdrop-filter: blur(32px);
+        -webkit-backdrop-filter: blur(32px);
+        box-shadow: -8px 0 40px rgba(180, 150, 120, 0.2);
+        transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+      }
+      .cart-sidebar.open {
+        right: 0;
+      }
+
+      .cart-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 9999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .cart-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <!-- ==================== CURSOR TRAIL CANVAS ==================== -->
+    <canvas id="cursor-trail-canvas"></canvas>
+
+    <!-- ==================== CUSTOM CURSOR DOT ==================== -->
+    <div class="custom-cursor" id="customCursor"></div>
+    <!-- CART OVERLAY -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- CART SIDEBAR -->
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="flex items-center justify-between mb-6">
+        <h2
+          class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown"
+        >
+          Your Cart
+        </h2>
+        <button
+          id="closeCartBtn"
+          class="p-2 text-warmbrown-light hover:text-warmbrown transition-colors duration-200 cursor-pointer"
+          style="cursor: none"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+      <div
+        id="cartItemsContainer"
+        class="flex-1 overflow-y-auto pr-1 space-y-4 mb-4"
+      >
+        <!-- Cart items injected by JS -->
+      </div>
+      <div class="border-t border-beige pt-4">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-lg font-semibold text-warmbrown">Total</span>
+          <span
+            id="cartTotal"
+            class="text-xl font-serif font-semibold text-warmbrown"
+            >$0.00</span
+          >
+        </div>
+        <button
+          class="w-full py-3 bg-gradient-to-r from-gold-deep to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold hover:shadow-peach-wide transition-all duration-300 hover:translate-y-[-2px] cursor-pointer"
+          style="cursor: none"
+        >
+          Checkout
+        </button>
+        <button
+          id="clearCartBtn"
+          class="w-full mt-3 py-2 text-sm text-warmbrown-light/70 hover:text-warmbrown transition-colors duration-200 underline cursor-pointer"
+          style="cursor: none"
+        >
+          Clear Cart
+        </button>
+      </div>
+    </div>
+    <!-- ==================== NAVBAR ==================== -->
+    <!-- NAVBAR -->
+    <nav
+      id="navbar"
+      class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-400"
+    >
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div class="flex items-center justify-between h-16 sm:h-18 lg:h-20">
+          <!-- Logo -->
+          <a
+            href="index.html"
+            class="flex items-center gap-2 group cursor-pointer"
+            style="cursor: none"
+          >
+            <span
+              class="font-serif italic text-3xl sm:text-4xl font-semibold text-warmbrown tracking-tight select-none"
+              >Aura</span
+            >
+            <span
+              class="w-2 h-2 rounded-full bg-gold-deep opacity-70 group-hover:opacity-100 transition-opacity duration-300 ml-0.5"
+            ></span>
+          </a>
+
+          <!-- Desktop Links -->
+          <div class="hidden md:flex items-center gap-8 lg:gap-10">
+            <a
+              href="index.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >Home</a
+            >
+            <a
+              href="shop.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >Shop</a
+            >
+            <a
+              href="about.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >About</a
+            >
+            <a
+              href="contact.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >Contact</a
+            >
+          </div>
+
+          <!-- Cart Icon + Mobile Hamburger -->
+          <div class="flex items-center gap-4">
+            <!-- CART ICON WITH BADGE -->
+            <button
+              id="cartIconBtn"
+              class="relative p-2 cursor-pointer"
+              style="cursor: none"
+              aria-label="Open cart"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 text-warmbrown-light hover:text-warmbrown transition-colors duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"
+                />
+              </svg>
+              <span
+                id="cartBadge"
+                class="absolute -top-1 -right-1 bg-peach-deep text-warmbrown text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-sm transition-all duration-200 scale-0"
+                >0</span
+              >
+            </button>
+
+            <!-- MOBILE HAMBURGER -->
+            <button
+              id="mobileMenuBtn"
+              class="md:hidden flex flex-col gap-1.5 p-2 cursor-pointer"
+              style="cursor: none"
+              aria-label="Toggle menu"
+            >
+              <span
+                class="block w-6 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center"
+                id="bar1"
+              ></span>
+              <span
+                class="block w-6 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center"
+                id="bar2"
+              ></span>
+              <span
+                class="block w-4 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center ml-auto"
+                id="bar3"
+              ></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu md:hidden" id="mobileMenu">
+          <div class="flex flex-col gap-3 pb-5 pt-1">
+            <a
+              href="index.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >Home</a
+            >
+            <a
+              href="shop.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >Shop</a
+            >
+            <a
+              href="about.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >About</a
+            >
+            <a
+              href="contact.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >Contact</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section
+      class="relative min-h-screen flex items-center pt-16 sm:pt-18 lg:pt-20 overflow-hidden"
+    >
+      <!-- Floating orbs -->
+      <div
+        class="hero-orb w-72 h-72 sm:w-96 sm:h-96 bg-peach rounded-full absolute top-[-80px] right-[-100px] sm:top-[-120px] sm:right-[-150px]"
+      ></div>
+      <div
+        class="hero-orb w-64 h-64 sm:w-80 sm:h-80 bg-sage-soft rounded-full absolute bottom-[-60px] left-[-80px] sm:bottom-[-100px] sm:left-[-120px]"
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 w-full">
+        <div
+          class="flex flex-col lg:flex-row items-center gap-10 lg:gap-16 xl:gap-20"
+        >
+          <!-- Hero Text -->
+          <div class="flex-1 text-center lg:text-left z-10 pt-8 lg:pt-0">
+            <h1
+              class="font-serif text-5xl sm:text-6xl lg:text-7xl xl:text-8xl font-semibold text-warmbrown leading-[1.08] tracking-tight"
+            >
+              <span class="italic">Aura</span><br />
+              <span
+                class="text-4xl sm:text-5xl lg:text-5xl xl:text-6xl font-normal text-warmbrown-light"
+                >Scent Your Story</span
+              >
+            </h1>
+            <p
+              class="mt-5 sm:mt-6 text-base sm:text-lg lg:text-xl text-warmbrown-light/80 max-w-lg mx-auto lg:mx-0 leading-relaxed"
+            >
+              Discover fragrances that capture your essence. Handcrafted
+              perfumes for every moment that matters.
+            </p>
+            <div class="mt-8 sm:mt-10">
+              <a
+                href="shop.html"
+                class="inline-block px-8 py-3.5 sm:px-10 sm:py-4 bg-gradient-to-r from-gold-deep via-gold to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold hover:shadow-peach-wide transition-all duration-400 hover:translate-y-[-3px] text-sm sm:text-base tracking-wide cursor-pointer"
+                style="cursor: none"
+              >
+                Explore Collection
+              </a>
+            </div>
+          </div>
+
+          <!-- Hero Image Placeholder (Perfume Bottle SVG) -->
+          <div
+            class="flex-1 flex justify-center lg:justify-end z-10 mt-6 lg:mt-0"
+          >
+            <div
+              class="relative w-56 h-72 sm:w-64 sm:h-80 lg:w-72 lg:h-96 xl:w-80 xl:h-[420px]"
+            >
+              <!-- Glow behind bottle -->
+              <div
+                class="absolute inset-0 rounded-full bg-gold/30 blur-3xl scale-75 perfume-shimmer"
+              ></div>
+              <!-- Perfume Bottle SVG -->
+              <svg
+                viewBox="0 0 200 340"
+                class="w-full h-full drop-shadow-2xl relative z-10"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <!-- Bottle body -->
+                <defs>
+                  <linearGradient id="bottleGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#FEF9F3" stop-opacity="0.9" />
+                    <stop
+                      offset="50%"
+                      stop-color="#FDF3E8"
+                      stop-opacity="0.75"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#F5ECD7"
+                      stop-opacity="0.85"
+                    />
+                  </linearGradient>
+                  <linearGradient id="liquidGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E8C88A" stop-opacity="0.7" />
+                    <stop
+                      offset="60%"
+                      stop-color="#D4A855"
+                      stop-opacity="0.85"
+                    />
+                    <stop
+                      offset="100%"
+                      stop-color="#B8893A"
+                      stop-opacity="0.9"
+                    />
+                  </linearGradient>
+                  <filter id="bottleGlow">
+                    <feGaussianBlur
+                      in="SourceGraphic"
+                      stdDeviation="3"
+                      result="blur"
+                    />
+                    <feMerge>
+                      <feMergeNode in="blur" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+                <!-- Bottle shadow on ground -->
+                <ellipse
+                  cx="100"
+                  cy="320"
+                  rx="45"
+                  ry="10"
+                  fill="rgba(180,150,120,0.2)"
+                />
+                <!-- Bottle body -->
+                <rect
+                  x="55"
+                  y="100"
+                  width="90"
+                  height="180"
+                  rx="28"
+                  ry="28"
+                  fill="url(#bottleGrad)"
+                  stroke="rgba(200,180,155,0.4)"
+                  stroke-width="1.5"
+                  filter="url(#bottleGlow)"
+                />
+                <!-- Perfume liquid -->
+                <rect
+                  x="59"
+                  y="125"
+                  width="82"
+                  height="150"
+                  rx="22"
+                  ry="22"
+                  fill="url(#liquidGrad)"
+                  opacity="0.75"
+                />
+                <!-- Bottle neck -->
+                <rect
+                  x="82"
+                  y="68"
+                  width="36"
+                  height="36"
+                  rx="8"
+                  ry="8"
+                  fill="url(#bottleGrad)"
+                  stroke="rgba(200,180,155,0.35)"
+                  stroke-width="1"
+                />
+                <!-- Cap -->
+                <rect
+                  x="78"
+                  y="38"
+                  width="44"
+                  height="34"
+                  rx="12"
+                  ry="12"
+                  fill="#D4B87A"
+                  stroke="rgba(180,150,110,0.5)"
+                  stroke-width="1"
+                />
+                <rect
+                  x="78"
+                  y="38"
+                  width="44"
+                  height="12"
+                  rx="6"
+                  ry="6"
+                  fill="#E8D5A3"
+                  opacity="0.7"
+                />
+                <!-- Cap top highlight -->
+                <ellipse
+                  cx="100"
+                  cy="42"
+                  rx="12"
+                  ry="3"
+                  fill="rgba(255,250,240,0.5)"
+                />
+                <!-- Label area -->
+                <rect
+                  x="68"
+                  y="170"
+                  width="64"
+                  height="50"
+                  rx="10"
+                  ry="10"
+                  fill="rgba(254,249,243,0.7)"
+                  stroke="rgba(200,180,155,0.3)"
+                  stroke-width="0.8"
+                />
+                <text
+                  x="100"
+                  y="192"
+                  text-anchor="middle"
+                  font-family="Playfair Display, Georgia, serif"
+                  font-style="italic"
+                  font-size="16"
+                  fill="#3D2E1E"
+                  font-weight="600"
+                >
+                  Aura
+                </text>
+                <text
+                  x="100"
+                  y="209"
+                  text-anchor="middle"
+                  font-family="Inter, sans-serif"
+                  font-size="7"
+                  fill="#5C4033"
+                  letter-spacing="2.5"
+                >
+                  PERFUME
+                </text>
+                <!-- Sparkle dots -->
+                <circle
+                  cx="52"
+                  cy="105"
+                  r="2.5"
+                  fill="#E8D5A3"
+                  opacity="0.8"
+                  class="perfume-shimmer"
+                />
+                <circle
+                  cx="148"
+                  cy="125"
+                  r="2"
+                  fill="#E8D5A3"
+                  opacity="0.6"
+                  class="perfume-shimmer"
+                  style="animation-delay: 1s"
+                />
+                <circle
+                  cx="48"
+                  cy="200"
+                  r="1.8"
+                  fill="#FDE2D4"
+                  opacity="0.7"
+                  class="perfume-shimmer"
+                  style="animation-delay: 0.5s"
+                />
+                <circle
+                  cx="152"
+                  cy="240"
+                  r="2.2"
+                  fill="#E8D5A3"
+                  opacity="0.65"
+                  class="perfume-shimmer"
+                  style="animation-delay: 1.5s"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BENTO GRID SECTION (Animated Gradient BG) ==================== -->
+    <section
+      class="relative py-20 sm:py-28 lg:py-36 animated-gradient-bg overflow-hidden"
+    >
+      <!-- Subtle overlay pattern -->
+      <div
+        class="absolute inset-0 opacity-[0.03] pointer-events-none"
+        style="
+          background-image: radial-gradient(
+            circle,
+            #3d2e1e 1px,
+            transparent 1px
+          );
+          background-size: 30px 30px;
+        "
+      ></div>
+
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 relative z-10">
+        <!-- Section label -->
+        <p
+          class="text-center text-sm uppercase tracking-[0.2em] text-warmbrown-light/60 font-medium mb-2 fade-up"
+        >
+          Our Collection
+        </p>
+        <h2
+          class="text-center font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-warmbrown mb-12 sm:mb-16 lg:mb-20 fade-up"
+        >
+          Discover Excellence
+        </h2>
+
+        <!-- Bento Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8">
+          <!-- Card 1: Best Sellers (spans 2 cols on md+) -->
+          <div
+            class="bento-card glass-strong rounded-asymmetric-1 shadow-peach-wide p-6 sm:p-8 lg:p-10 md:col-span-2 fade-up fade-up-delay-1 cursor-pointer"
+            style="cursor: none"
+          >
+            <div
+              class="flex flex-col sm:flex-row gap-5 items-start justify-between h-full"
+            >
+              <div class="flex-1">
+                <span class="text-4xl sm:text-5xl mb-4 block">🔥</span>
+                <h3
+                  class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown mb-2"
+                >
+                  Best Sellers
+                </h3>
+                <p
+                  class="text-warmbrown-light/75 text-sm sm:text-base leading-relaxed max-w-sm"
+                >
+                  Our most loved fragrances, curated by thousands of devoted
+                  wearers worldwide.
+                </p>
+                <a
+                  href="shop.html#best-sellers"
+                  class="inline-block mt-4 text-sm font-medium text-gold-deep hover:text-warmbrown transition-colors duration-300"
+                  >Explore →</a
+                >
+              </div>
+              <!-- Decorative bottle miniatures -->
+              <div class="flex gap-2 sm:gap-3 flex-shrink-0">
+                <div
+                  class="w-10 h-16 sm:w-12 sm:h-20 rounded-full bg-peach/50 backdrop-blur-sm border border-white/40"
+                ></div>
+                <div
+                  class="w-10 h-16 sm:w-12 sm:h-20 rounded-full bg-sage-soft/50 backdrop-blur-sm border border-white/40"
+                ></div>
+                <div
+                  class="w-10 h-16 sm:w-12 sm:h-20 rounded-full bg-gold/40 backdrop-blur-sm border border-white/40"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: New Arrivals -->
+          <div
+            class="bento-card glass rounded-asymmetric-2 shadow-sage p-6 sm:p-8 lg:p-10 md:col-span-1 fade-up fade-up-delay-2 cursor-pointer"
+            style="cursor: none"
+          >
+            <span class="text-4xl sm:text-5xl mb-4 block">✨</span>
+            <h3
+              class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown mb-2"
+            >
+              New Arrivals
+            </h3>
+            <p
+              class="text-warmbrown-light/75 text-sm sm:text-base leading-relaxed"
+            >
+              Fresh scents just landed. Be the first to experience our latest
+              creations.
+            </p>
+            <a
+              href="shop.html#new-arrivals"
+              class="inline-block mt-4 text-sm font-medium text-sage hover:text-warmbrown transition-colors duration-300"
+              >Explore →</a
+            >
+          </div>
+
+          <!-- Card 3: Luxury Collection -->
+          <div
+            class="bento-card glass rounded-asymmetric-3 shadow-gold p-6 sm:p-8 lg:p-10 md:col-span-1 fade-up fade-up-delay-3 cursor-pointer"
+            style="cursor: none"
+          >
+            <span class="text-4xl sm:text-5xl mb-4 block">👑</span>
+            <h3
+              class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown mb-2"
+            >
+              Luxury Collection
+            </h3>
+            <p
+              class="text-warmbrown-light/75 text-sm sm:text-base leading-relaxed"
+            >
+              Exquisite rare essences from the world's finest perfume houses.
+            </p>
+            <a
+              href="shop.html#luxury"
+              class="inline-block mt-4 text-sm font-medium text-gold-deep hover:text-warmbrown transition-colors duration-300"
+              >Explore →</a
+            >
+          </div>
+
+          <!-- Card 4: Gift Sets (spans 2 cols on md+) -->
+          <div
+            class="bento-card glass-strong rounded-asymmetric-4 shadow-peach p-6 sm:p-8 lg:p-10 md:col-span-2 fade-up fade-up-delay-4 cursor-pointer"
+            style="cursor: none"
+          >
+            <div
+              class="flex flex-col sm:flex-row gap-5 items-start justify-between h-full"
+            >
+              <div class="flex-1">
+                <span class="text-4xl sm:text-5xl mb-4 block">🎁</span>
+                <h3
+                  class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown mb-2"
+                >
+                  Gift Sets
+                </h3>
+                <p
+                  class="text-warmbrown-light/75 text-sm sm:text-base leading-relaxed max-w-sm"
+                >
+                  Perfectly packaged collections for someone special. Elegance
+                  in every box.
+                </p>
+                <a
+                  href="shop.html#gift-sets"
+                  class="inline-block mt-4 text-sm font-medium text-peach-deep hover:text-warmbrown transition-colors duration-300"
+                  >Explore →</a
+                >
+              </div>
+              <!-- Ribbon decoration -->
+              <div class="flex-shrink-0 hidden sm:block">
+                <svg
+                  width="60"
+                  height="80"
+                  viewBox="0 0 60 80"
+                  class="opacity-60"
+                >
+                  <path
+                    d="M30 0 C30 20 50 30 50 50 C50 65 35 75 30 80 C25 75 10 65 10 50 C10 30 30 20 30 0Z"
+                    fill="rgba(250,212,192,0.5)"
+                    stroke="rgba(200,170,140,0.4)"
+                    stroke-width="1"
+                  />
+                  <circle cx="30" cy="40" r="8" fill="rgba(232,213,163,0.5)" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="py-10 sm:py-12 border-t border-beige/60 bg-cream">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
+        <p
+          class="font-serif italic text-2xl sm:text-3xl text-warmbrown font-semibold mb-2"
+        >
+          Aura
+        </p>
+        <p class="text-xs sm:text-sm text-warmbrown-light/60 tracking-wide">
+          © 2026 Aura. All rights reserved.
+        </p>
+        <div
+          class="flex justify-center gap-6 mt-4 text-warmbrown-light/50 text-xs sm:text-sm"
+        >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Privacy</a
+          >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Terms</a
+          >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Shipping</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ==================== SCRIPTS ==================== -->
+    <script src="cart.js"></script>
+    <script>
+      (function () {
+        // ============ CURSOR TRAIL (Canvas) ============
+        const canvas = document.getElementById("cursor-trail-canvas");
+        const ctx = canvas.getContext("2d");
+        const customCursor = document.getElementById("customCursor");
+        let cursorX = -100;
+        let cursorY = -100;
+        let trailPoints = [];
+        const MAX_TRAIL = 18;
+        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        if (!isTouchDevice) {
+          document.addEventListener("mousemove", (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+            // Update cursor dot
+            customCursor.style.left = cursorX + "px";
+            customCursor.style.top = cursorY + "px";
+            // Add trail point
+            trailPoints.push({ x: cursorX, y: cursorY, age: 0 });
+            if (trailPoints.length > MAX_TRAIL) trailPoints.shift();
+          });
+
+          document.addEventListener("mouseleave", () => {
+            trailPoints = [];
+            customCursor.style.opacity = "0";
+          });
+          document.addEventListener("mouseenter", () => {
+            customCursor.style.opacity = "1";
+          });
+
+          // Hover effect on clickable elements
+          const clickables = document.querySelectorAll(
+            'a, button, .bento-card, [style*="cursor: none"]',
+          );
+          clickables.forEach((el) => {
+            el.addEventListener("mouseenter", () => {
+              customCursor.classList.add("pointer-hover");
+            });
+            el.addEventListener("mouseleave", () => {
+              customCursor.classList.remove("pointer-hover");
+            });
+          });
+        }
+
+        function drawTrail() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (isTouchDevice) return;
+          if (trailPoints.length === 0) return;
+
+          // Draw trail from oldest to newest
+          for (let i = 0; i < trailPoints.length; i++) {
+            const point = trailPoints[i];
+            const ageRatio = i / trailPoints.length;
+            const radius = 2.5 + ageRatio * 6; // smaller at tail, larger near cursor
+            const alpha = 0.55 * (1 - ageRatio); // fade out older points
+            const r = 232;
+            const g = 200 + Math.round(ageRatio * 30);
+            const b = 155 + Math.round(ageRatio * 30);
+            const a = alpha;
+
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+            const gradient = ctx.createRadialGradient(
+              point.x,
+              point.y,
+              0,
+              point.x,
+              point.y,
+              radius,
+            );
+            gradient.addColorStop(0, `rgba(${r},${g},${b},${a})`);
+            gradient.addColorStop(
+              0.5,
+              `rgba(${r - 20},${g - 15},${b - 10},${a * 0.5})`,
+            );
+            gradient.addColorStop(1, `rgba(${r - 30},${g - 20},${b - 15},0)`);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+          }
+
+          // Draw main glow at cursor position
+          if (trailPoints.length > 0) {
+            const last = trailPoints[trailPoints.length - 1];
+            const glowGrad = ctx.createRadialGradient(
+              last.x,
+              last.y,
+              0,
+              last.x,
+              last.y,
+              20,
+            );
+            glowGrad.addColorStop(0, "rgba(232,213,163,0.45)");
+            glowGrad.addColorStop(0.6, "rgba(245,200,175,0.2)");
+            glowGrad.addColorStop(1, "rgba(245,200,175,0)");
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 20, 0, Math.PI * 2);
+            ctx.fillStyle = glowGrad;
+            ctx.fill();
+          }
+        }
+
+        function animateTrail() {
+          drawTrail();
+          // Age trail points (remove oldest if no new points)
+          if (trailPoints.length > 0) {
+            const now = Date.now();
+            for (let i = trailPoints.length - 1; i >= 0; i--) {
+              trailPoints[i].age++;
+              if (trailPoints[i].age > MAX_TRAIL * 3) {
+                trailPoints.splice(i, 1);
+              }
+            }
+          }
+          requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        // ============ SCROLL FADE-UP ANIMATIONS ============
+        const fadeUpElements = document.querySelectorAll(".fade-up");
+        const observerOptions = {
+          root: null,
+          rootMargin: "0px 0px -60px 0px",
+          threshold: 0.15,
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        }, observerOptions);
+
+        fadeUpElements.forEach((el) => observer.observe(el));
+
+        // ============ NAVBAR SCROLL EFFECT ============
+        const navbar = document.getElementById("navbar");
+        let lastScrollY = 0;
+        window.addEventListener("scroll", () => {
+          const scrollY = window.scrollY;
+          if (scrollY > 50) {
+            navbar.classList.add("navbar-scrolled");
+          } else {
+            navbar.classList.remove("navbar-scrolled");
+          }
+          lastScrollY = scrollY;
+        });
+
+        // ============ MOBILE MENU TOGGLE ============
+        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+        const bar1 = document.getElementById("bar1");
+        const bar2 = document.getElementById("bar2");
+        const bar3 = document.getElementById("bar3");
+        let menuOpen = false;
+
+        mobileMenuBtn.addEventListener("click", () => {
+          menuOpen = !menuOpen;
+          if (menuOpen) {
+            mobileMenu.classList.add("open");
+            bar1.style.transform = "rotate(45deg) translate(5px, 5px)";
+            bar2.style.opacity = "0";
+            bar3.style.transform = "rotate(-45deg) translate(5px, -5px)";
+            bar3.style.width = "24px";
+          } else {
+            mobileMenu.classList.remove("open");
+            bar1.style.transform = "rotate(0) translate(0, 0)";
+            bar2.style.opacity = "1";
+            bar3.style.transform = "rotate(0) translate(0, 0)";
+            bar3.style.width = "16px";
+          }
+        });
+
+        // Close mobile menu when a link is clicked
+        const mobileLinks = mobileMenu.querySelectorAll("a");
+        mobileLinks.forEach((link) => {
+          link.addEventListener("click", () => {
+            if (menuOpen) {
+              menuOpen = false;
+              mobileMenu.classList.remove("open");
+              bar1.style.transform = "rotate(0) translate(0, 0)";
+              bar2.style.opacity = "1";
+              bar3.style.transform = "rotate(0) translate(0, 0)";
+              bar3.style.width = "16px";
+            }
+          });
+        });
+
+        console.log(
+          "%c✨ Aura — Scent Your Story %c| %cReady",
+          'font-family: "Playfair Display", Georgia, serif; font-size: 20px; color: #3D2E1E; font-style: italic;',
+          "",
+          "color: #D4B87A; font-weight: bold;",
+        );
+        console.log(
+          "%cAll systems go. Welcome to the world of Aura.",
+          "color: #5C4033; font-style: italic;",
+        );
+      })();
+
+      // ---------- Cart State ----------
+      let cart = [];
+      const cartBadge = document.getElementById("cartBadge");
+      const cartSidebar = document.getElementById("cartSidebar");
+      const cartOverlay = document.getElementById("cartOverlay");
+      const cartItemsContainer = document.getElementById("cartItemsContainer");
+      const cartTotal = document.getElementById("cartTotal");
+      const closeCartBtn = document.getElementById("closeCartBtn");
+      const clearCartBtn = document.getElementById("clearCartBtn");
+      const cartIconBtn = document.getElementById("cartIconBtn");
+
+      function loadCart() {
+        const saved = localStorage.getItem("aura_cart");
+        cart = saved ? JSON.parse(saved) : [];
+      }
+      function saveCart() {
+        localStorage.setItem("aura_cart", JSON.stringify(cart));
+      }
+
+      function updateCartUI() {
+        const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+        if (totalItems > 0) {
+          cartBadge.textContent = totalItems;
+          cartBadge.classList.remove("scale-0");
+          cartBadge.classList.add("scale-100");
+        } else {
+          cartBadge.classList.add("scale-0");
+          cartBadge.classList.remove("scale-100");
+        }
+
+        if (cart.length === 0) {
+          cartItemsContainer.innerHTML = `<div class="text-center py-12 text-warmbrown-light/60"><p class="text-lg mb-2">Your cart is empty</p><p class="text-sm">Add some fragrance magic ✨</p></div>`;
+          cartTotal.textContent = "$0.00";
+        } else {
+          let html = "";
+          let total = 0;
+          cart.forEach((item) => {
+            const product = products.find((p) => p.id === item.id);
+            if (!product) return;
+            total += product.price * item.quantity;
+            html += `
+                            <div class="flex items-center gap-4 bg-white/40 rounded-xl p-3 shadow-sm">
+                                <div class="w-12 h-16 rounded-lg flex-shrink-0" style="background: ${product.imageColor}; opacity: 0.8;"></div>
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-medium text-warmbrown truncate">${product.name}</h4>
+                                    <p class="text-xs text-warmbrown-light/70">$${product.price.toFixed(2)}</p>
+                                    <div class="flex items-center gap-2 mt-1">
+                                        <button class="qty-dec text-xs bg-beige rounded-full w-6 h-6 flex items-center justify-center hover:bg-peach transition-colors cursor-pointer" data-id="${product.id}" style="cursor: none;">−</button>
+                                        <span class="text-sm font-medium">${item.quantity}</span>
+                                        <button class="qty-inc text-xs bg-beige rounded-full w-6 h-6 flex items-center justify-center hover:bg-peach transition-colors cursor-pointer" data-id="${product.id}" style="cursor: none;">+</button>
+                                    </div>
+                                </div>
+                                <button class="remove-item text-warmbrown-light/50 hover:text-red-400 transition-colors cursor-pointer" data-id="${product.id}" style="cursor: none;">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" /></svg>
+                                </button>
+                            </div>`;
+          });
+          cartItemsContainer.innerHTML = html;
+          cartTotal.textContent = `$${total.toFixed(2)}`;
+
+          document
+            .querySelectorAll(".qty-dec")
+            .forEach((btn) =>
+              btn.addEventListener("click", () =>
+                updateQuantity(parseInt(btn.dataset.id), -1),
+              ),
+            );
+          document
+            .querySelectorAll(".qty-inc")
+            .forEach((btn) =>
+              btn.addEventListener("click", () =>
+                updateQuantity(parseInt(btn.dataset.id), 1),
+              ),
+            );
+          document
+            .querySelectorAll(".remove-item")
+            .forEach((btn) =>
+              btn.addEventListener("click", () =>
+                removeFromCart(parseInt(btn.dataset.id)),
+              ),
+            );
+        }
+        saveCart();
+      }
+
+      function addToCart(productId) {
+        const existing = cart.find((i) => i.id === productId);
+        existing
+          ? existing.quantity++
+          : cart.push({ id: productId, quantity: 1 });
+        updateCartUI();
+        if (!cartSidebar.classList.contains("open")) openCart();
+      }
+      function updateQuantity(id, delta) {
+        const item = cart.find((i) => i.id === id);
+        if (!item) return;
+        item.quantity += delta;
+        if (item.quantity <= 0) cart = cart.filter((i) => i.id !== id);
+        updateCartUI();
+      }
+      function removeFromCart(id) {
+        cart = cart.filter((i) => i.id !== id);
+        updateCartUI();
+      }
+      function clearCart() {
+        cart = [];
+        updateCartUI();
+        closeCart();
+      }
+      function openCart() {
+        cartSidebar.classList.add("open");
+        cartOverlay.classList.add("active");
+      }
+      function closeCart() {
+        cartSidebar.classList.remove("open");
+        cartOverlay.classList.remove("active");
+      }
+
+      cartIconBtn.addEventListener("click", openCart);
+      closeCartBtn.addEventListener("click", closeCart);
+      cartOverlay.addEventListener("click", closeCart);
+      clearCartBtn.addEventListener("click", clearCart);
+    </script>
+  </body>
+</html>

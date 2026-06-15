@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura — Our Story</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: "#FEF9F3",
+              beige: "#F5ECD7",
+              peach: "#FDE2D4",
+              "peach-deep": "#FAD4C0",
+              sage: "#C5CFC0",
+              "sage-soft": "#DCE5D8",
+              gold: "#E8D5A3",
+              "gold-deep": "#D4B87A",
+              warmbrown: "#3D2E1E",
+              "warmbrown-light": "#5C4033",
+            },
+            fontFamily: {
+              serif: ["Playfair Display", "Georgia", "serif"],
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            borderRadius: {
+              "asymmetric-1": "40px 20px 60px 30px",
+              "asymmetric-2": "20px 50px 25px 45px",
+              "asymmetric-3": "50px 30px 40px 20px",
+              "asymmetric-4": "30px 55px 20px 50px",
+              team: "60px 25px 50px 30px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --cream: #fef9f3;
+        --beige: #f5ecd7;
+        --peach: #fde2d4;
+        --peach-deep: #fad4c0;
+        --sage: #c5cfc0;
+        --sage-soft: #dce5d8;
+        --gold: #e8d5a3;
+        --gold-deep: #d4b87a;
+        --warmbrown: #3d2e1e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--cream);
+        color: var(--warmbrown);
+        font-family: "Inter", system-ui, sans-serif;
+        cursor: none;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Custom cursor dot */
+      .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        background: radial-gradient(
+          circle,
+          rgba(232, 213, 163, 0.9) 0%,
+          rgba(250, 212, 192, 0.5) 40%,
+          transparent 70%
+        );
+        box-shadow:
+          0 0 25px 8px rgba(232, 213, 163, 0.55),
+          0 0 50px 18px rgba(250, 200, 175, 0.3);
+        transition:
+          width 0.15s ease,
+          height 0.15s ease,
+          background 0.2s ease;
+        transform: translate(-50%, -50%);
+        will-change: left, top;
+      }
+
+      .custom-cursor.pointer-hover {
+        width: 28px;
+        height: 28px;
+        background: radial-gradient(
+          circle,
+          rgba(212, 184, 122, 0.95) 0%,
+          rgba(245, 190, 165, 0.6) 40%,
+          transparent 70%
+        );
+        box-shadow:
+          0 0 35px 14px rgba(212, 184, 122, 0.65),
+          0 0 60px 24px rgba(245, 190, 165, 0.4);
+      }
+
+      #cursor-trail-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 99998;
+      }
+
+      @media (pointer: coarse) {
+        body {
+          cursor: auto;
+        }
+        .custom-cursor {
+          display: none;
+        }
+        #cursor-trail-canvas {
+          display: none;
+        }
+      }
+
+      .glass {
+        background: rgba(254, 249, 243, 0.55);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .glass-strong {
+        background: rgba(254, 249, 243, 0.75);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+      }
+
+      .shadow-peach-wide {
+        box-shadow:
+          0 30px 80px -20px rgba(245, 190, 170, 0.5),
+          0 10px 30px -8px rgba(210, 160, 140, 0.25);
+      }
+      .shadow-sage-wide {
+        box-shadow:
+          0 30px 80px -20px rgba(165, 195, 160, 0.4),
+          0 10px 30px -8px rgba(150, 180, 145, 0.2);
+      }
+      .shadow-gold-wide {
+        box-shadow:
+          0 30px 80px -20px rgba(210, 185, 140, 0.45),
+          0 10px 30px -8px rgba(190, 165, 120, 0.25);
+      }
+
+      .fade-up {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .navbar-scrolled {
+        background: rgba(254, 249, 243, 0.8) !important;
+        backdrop-filter: blur(22px) !important;
+        -webkit-backdrop-filter: blur(22px) !important;
+        box-shadow: 0 4px 30px rgba(180, 160, 140, 0.15);
+      }
+
+      .mobile-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .mobile-menu.open {
+        max-height: 300px;
+      }
+
+      .team-card {
+        transition:
+          transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          box-shadow 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .team-card:hover {
+        transform: translateY(-8px);
+      }
+
+      .value-card {
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+      .value-card:hover {
+        transform: translateY(-5px);
+      }
+      .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 100%;
+        max-width: 420px;
+        height: 100vh;
+        background: rgba(254, 249, 243, 0.95);
+        backdrop-filter: blur(32px);
+        -webkit-backdrop-filter: blur(32px);
+        box-shadow: -8px 0 40px rgba(180, 150, 120, 0.2);
+        transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+      }
+      .cart-sidebar.open {
+        right: 0;
+      }
+
+      .cart-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 9999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .cart-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <!-- CURSOR TRAIL CANVAS -->
+    <canvas id="cursor-trail-canvas"></canvas>
+    <!-- CUSTOM CURSOR DOT -->
+    <div class="custom-cursor" id="customCursor"></div>
+    <!-- CART OVERLAY -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+
+    <!-- CART SIDEBAR -->
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="flex items-center justify-between mb-6">
+        <h2
+          class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown"
+        >
+          Your Cart
+        </h2>
+        <button
+          id="closeCartBtn"
+          class="p-2 text-warmbrown-light hover:text-warmbrown transition-colors duration-200 cursor-pointer"
+          style="cursor: none"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="h-6 w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+      <div
+        id="cartItemsContainer"
+        class="flex-1 overflow-y-auto pr-1 space-y-4 mb-4"
+      >
+        <!-- Cart items injected by JS -->
+      </div>
+      <div class="border-t border-beige pt-4">
+        <div class="flex justify-between items-center mb-4">
+          <span class="text-lg font-semibold text-warmbrown">Total</span>
+          <span
+            id="cartTotal"
+            class="text-xl font-serif font-semibold text-warmbrown"
+            >$0.00</span
+          >
+        </div>
+        <button
+          class="w-full py-3 bg-gradient-to-r from-gold-deep to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold hover:shadow-peach-wide transition-all duration-300 hover:translate-y-[-2px] cursor-pointer"
+          style="cursor: none"
+        >
+          Checkout
+        </button>
+        <button
+          id="clearCartBtn"
+          class="w-full mt-3 py-2 text-sm text-warmbrown-light/70 hover:text-warmbrown transition-colors duration-200 underline cursor-pointer"
+          style="cursor: none"
+        >
+          Clear Cart
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav
+      id="navbar"
+      class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-400"
+    >
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div class="flex items-center justify-between h-16 sm:h-18 lg:h-20">
+          <!-- Logo -->
+          <a
+            href="index.html"
+            class="flex items-center gap-2 group cursor-pointer"
+            style="cursor: none"
+          >
+            <span
+              class="font-serif italic text-3xl sm:text-4xl font-semibold text-warmbrown tracking-tight select-none"
+              >Aura</span
+            >
+            <span
+              class="w-2 h-2 rounded-full bg-gold-deep opacity-70 group-hover:opacity-100 transition-opacity duration-300 ml-0.5"
+            ></span>
+          </a>
+
+          <!-- Desktop Links -->
+          <div class="hidden md:flex items-center gap-8 lg:gap-10">
+            <a
+              href="index.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >Home</a
+            >
+            <a
+              href="shop.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >Shop</a
+            >
+            <a
+              href="about.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >About</a
+            >
+            <a
+              href="contact.html"
+              class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer"
+              style="cursor: none"
+              >Contact</a
+            >
+          </div>
+
+          <!-- Cart Icon + Mobile Hamburger -->
+          <div class="flex items-center gap-4">
+            <!-- CART ICON WITH BADGE -->
+            <button
+              id="cartIconBtn"
+              class="relative p-2 cursor-pointer"
+              style="cursor: none"
+              aria-label="Open cart"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-6 w-6 text-warmbrown-light hover:text-warmbrown transition-colors duration-200"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="1.8"
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"
+                />
+              </svg>
+              <span
+                id="cartBadge"
+                class="absolute -top-1 -right-1 bg-peach-deep text-warmbrown text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-sm transition-all duration-200 scale-0"
+                >0</span
+              >
+            </button>
+
+            <!-- MOBILE HAMBURGER -->
+            <button
+              id="mobileMenuBtn"
+              class="md:hidden flex flex-col gap-1.5 p-2 cursor-pointer"
+              style="cursor: none"
+              aria-label="Toggle menu"
+            >
+              <span
+                class="block w-6 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center"
+                id="bar1"
+              ></span>
+              <span
+                class="block w-6 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center"
+                id="bar2"
+              ></span>
+              <span
+                class="block w-4 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center ml-auto"
+                id="bar3"
+              ></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu md:hidden" id="mobileMenu">
+          <div class="flex flex-col gap-3 pb-5 pt-1">
+            <a
+              href="index.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >Home</a
+            >
+            <a
+              href="shop.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >Shop</a
+            >
+            <a
+              href="about.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >About</a
+            >
+            <a
+              href="contact.html"
+              class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer"
+              style="cursor: none"
+              >Contact</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO SECTION: Our Story -->
+    <section
+      class="relative pt-24 sm:pt-28 lg:pt-36 pb-16 sm:pb-20 overflow-hidden"
+    >
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div class="flex flex-col lg:flex-row items-center gap-10 lg:gap-16">
+          <div class="flex-1 text-center lg:text-left fade-up">
+            <h1
+              class="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold text-warmbrown italic mb-6"
+            >
+              Our Story
+            </h1>
+            <p
+              class="text-base sm:text-lg text-warmbrown-light/80 leading-relaxed max-w-xl mx-auto lg:mx-0"
+            >
+              Aura was born from a love for subtle elegance—the quiet confidence
+              a scent can bring. We blend rare ingredients with modern artistry
+              to craft fragrances that feel like a second skin. Every bottle
+              tells a story; yours is waiting to unfold.
+            </p>
+            <div class="mt-8">
+              <a
+                href="shop.html"
+                class="inline-block px-8 py-3.5 bg-gradient-to-r from-gold-deep to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold hover:shadow-peach-wide transition-all duration-300 hover:translate-y-[-3px] cursor-pointer"
+                style="cursor: none"
+                >Discover Our Collection</a
+              >
+            </div>
+          </div>
+          <div class="flex-1 flex justify-center fade-up">
+            <div
+              class="relative w-64 h-80 sm:w-72 sm:h-96 lg:w-80 lg:h-[420px] rounded-3xl overflow-hidden shadow-peach-wide"
+              style="background: linear-gradient(145deg, #fde8d8, #f5ecd7)"
+            >
+              <!-- Abstract floral shape -->
+              <svg
+                viewBox="0 0 200 300"
+                class="w-full h-full opacity-70"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <ellipse
+                  cx="100"
+                  cy="150"
+                  rx="70"
+                  ry="90"
+                  fill="rgba(255,255,255,0.5)"
+                />
+                <circle cx="80" cy="100" r="30" fill="rgba(250,212,192,0.7)" />
+                <circle cx="130" cy="120" r="25" fill="rgba(232,213,163,0.6)" />
+                <circle cx="110" cy="190" r="22" fill="rgba(250,212,192,0.7)" />
+                <path
+                  d="M100 30 Q120 80 160 90 Q130 110 140 150 Q110 130 100 160 Q90 130 60 150 Q70 110 40 90 Q80 80 100 30Z"
+                  fill="rgba(212,184,122,0.5)"
+                />
+              </svg>
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-cream/40 to-transparent"
+              ></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VALUES SECTION -->
+    <section class="py-16 sm:py-20 bg-beige/30">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <h2
+          class="text-center font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-warmbrown mb-12 sm:mb-16 fade-up"
+        >
+          Our Values
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 sm:gap-10">
+          <!-- Quality -->
+          <div
+            class="value-card glass-strong rounded-asymmetric-2 shadow-sage-wide p-8 text-center fade-up"
+          >
+            <span class="text-5xl mb-4 block">💎</span>
+            <h3 class="font-serif text-2xl font-semibold text-warmbrown mb-3">
+              Quality
+            </h3>
+            <p class="text-warmbrown-light/75 leading-relaxed">
+              We source only the finest essential oils and absolutes from around
+              the world, ensuring every note is pure and long-lasting.
+            </p>
+          </div>
+          <!-- Authenticity -->
+          <div
+            class="value-card glass-strong rounded-asymmetric-3 shadow-peach-wide p-8 text-center fade-up"
+            style="transition-delay: 0.1s"
+          >
+            <span class="text-5xl mb-4 block">🌿</span>
+            <h3 class="font-serif text-2xl font-semibold text-warmbrown mb-3">
+              Authenticity
+            </h3>
+            <p class="text-warmbrown-light/75 leading-relaxed">
+              No synthetic shortcuts. Each fragrance is crafted with honesty,
+              transparency, and respect for nature's palette.
+            </p>
+          </div>
+          <!-- Fast Shipping -->
+          <div
+            class="value-card glass-strong rounded-asymmetric-4 shadow-gold-wide p-8 text-center fade-up"
+            style="transition-delay: 0.2s"
+          >
+            <span class="text-5xl mb-4 block">⚡</span>
+            <h3 class="font-serif text-2xl font-semibold text-warmbrown mb-3">
+              Fast Shipping
+            </h3>
+            <p class="text-warmbrown-light/75 leading-relaxed">
+              Your signature scent arrives at your doorstep within 2-3 business
+              days, beautifully packaged and ready to wear.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAM SECTION -->
+    <section class="py-16 sm:py-24">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <h2
+          class="text-center font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-warmbrown mb-12 sm:mb-16 fade-up"
+        >
+          Meet the Aura Makers
+        </h2>
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8"
+        >
+          <!-- Team Member 1 -->
+          <div
+            class="team-card glass-strong rounded-team shadow-peach-wide p-6 sm:p-8 text-center fade-up"
+          >
+            <div
+              class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-peach/60 flex items-center justify-center mb-5 shadow-md overflow-hidden"
+            >
+              <svg
+                viewBox="0 0 100 100"
+                class="w-16 h-16 text-warmbrown-light/50"
+              >
+                <circle
+                  cx="50"
+                  cy="40"
+                  r="18"
+                  fill="currentColor"
+                  opacity="0.6"
+                />
+                <ellipse
+                  cx="50"
+                  cy="85"
+                  rx="28"
+                  ry="12"
+                  fill="currentColor"
+                  opacity="0.5"
+                />
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-warmbrown">
+              Elena Rossi
+            </h3>
+            <p class="text-sm text-warmbrown-light/70 mt-1">
+              Founder & Perfumer
+            </p>
+            <p class="text-xs text-warmbrown-light/50 mt-3 leading-relaxed">
+              The nose behind every Aura blend, with 15 years in Grasse.
+            </p>
+          </div>
+          <!-- Team Member 2 -->
+          <div
+            class="team-card glass-strong rounded-team shadow-sage-wide p-6 sm:p-8 text-center fade-up"
+            style="transition-delay: 0.1s"
+          >
+            <div
+              class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-sage-soft/60 flex items-center justify-center mb-5 shadow-md overflow-hidden"
+            >
+              <svg
+                viewBox="0 0 100 100"
+                class="w-16 h-16 text-warmbrown-light/50"
+              >
+                <circle
+                  cx="50"
+                  cy="40"
+                  r="18"
+                  fill="currentColor"
+                  opacity="0.6"
+                />
+                <ellipse
+                  cx="50"
+                  cy="85"
+                  rx="28"
+                  ry="12"
+                  fill="currentColor"
+                  opacity="0.5"
+                />
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-warmbrown">
+              Marcus Chen
+            </h3>
+            <p class="text-sm text-warmbrown-light/70 mt-1">
+              Creative Director
+            </p>
+            <p class="text-xs text-warmbrown-light/50 mt-3 leading-relaxed">
+              Shapes the visual poetry that surrounds every fragrance.
+            </p>
+          </div>
+          <!-- Team Member 3 -->
+          <div
+            class="team-card glass-strong rounded-team shadow-gold-wide p-6 sm:p-8 text-center fade-up"
+            style="transition-delay: 0.2s"
+          >
+            <div
+              class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-gold/40 flex items-center justify-center mb-5 shadow-md overflow-hidden"
+            >
+              <svg
+                viewBox="0 0 100 100"
+                class="w-16 h-16 text-warmbrown-light/50"
+              >
+                <circle
+                  cx="50"
+                  cy="40"
+                  r="18"
+                  fill="currentColor"
+                  opacity="0.6"
+                />
+                <ellipse
+                  cx="50"
+                  cy="85"
+                  rx="28"
+                  ry="12"
+                  fill="currentColor"
+                  opacity="0.5"
+                />
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-warmbrown">
+              Clara Benoit
+            </h3>
+            <p class="text-sm text-warmbrown-light/70 mt-1">
+              Head of Operations
+            </p>
+            <p class="text-xs text-warmbrown-light/50 mt-3 leading-relaxed">
+              Ensures every bottle reaches you with love and care.
+            </p>
+          </div>
+          <!-- Team Member 4 -->
+          <div
+            class="team-card glass-strong rounded-team shadow-peach-wide p-6 sm:p-8 text-center fade-up"
+            style="transition-delay: 0.3s"
+          >
+            <div
+              class="w-24 h-24 sm:w-28 sm:h-28 mx-auto rounded-full bg-peach-deep/50 flex items-center justify-center mb-5 shadow-md overflow-hidden"
+            >
+              <svg
+                viewBox="0 0 100 100"
+                class="w-16 h-16 text-warmbrown-light/50"
+              >
+                <circle
+                  cx="50"
+                  cy="40"
+                  r="18"
+                  fill="currentColor"
+                  opacity="0.6"
+                />
+                <ellipse
+                  cx="50"
+                  cy="85"
+                  rx="28"
+                  ry="12"
+                  fill="currentColor"
+                  opacity="0.5"
+                />
+              </svg>
+            </div>
+            <h3 class="font-serif text-xl font-semibold text-warmbrown">
+              Liam Okafor
+            </h3>
+            <p class="text-sm text-warmbrown-light/70 mt-1">
+              Scent Technologist
+            </p>
+            <p class="text-xs text-warmbrown-light/50 mt-3 leading-relaxed">
+              Innovates extraction methods for purer, brighter notes.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA SECTION -->
+    <section
+      class="py-16 sm:py-20 bg-gradient-to-br from-peach/20 via-beige/30 to-sage-soft/20"
+    >
+      <div class="max-w-4xl mx-auto px-5 sm:px-8 text-center fade-up">
+        <h2
+          class="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-warmbrown mb-4"
+        >
+          Let's Create Your Signature
+        </h2>
+        <p
+          class="text-warmbrown-light/70 text-base sm:text-lg max-w-xl mx-auto mb-8"
+        >
+          Have a question or want a personalized recommendation? We'd love to
+          hear from you.
+        </p>
+        <a
+          href="contact.html"
+          class="inline-block px-10 py-4 bg-gradient-to-r from-gold-deep to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold-wide hover:shadow-peach-wide transition-all duration-300 hover:translate-y-[-3px] cursor-pointer"
+          style="cursor: none"
+          >Get in Touch</a
+        >
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="py-10 sm:py-12 border-t border-beige/60 bg-cream">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
+        <p
+          class="font-serif italic text-2xl sm:text-3xl text-warmbrown font-semibold mb-2"
+        >
+          Aura
+        </p>
+        <p class="text-xs sm:text-sm text-warmbrown-light/60 tracking-wide">
+          © 2026 Aura. All rights reserved.
+        </p>
+        <div
+          class="flex justify-center gap-6 mt-4 text-warmbrown-light/50 text-xs sm:text-sm"
+        >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Privacy</a
+          >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Terms</a
+          >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Shipping</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="cart.js"></script>
+
+    <script>
+      (function () {
+        // Cursor trail
+        const canvas = document.getElementById("cursor-trail-canvas");
+        const ctx = canvas.getContext("2d");
+        const customCursor = document.getElementById("customCursor");
+        let cursorX = -100,
+          cursorY = -100;
+        let trailPoints = [];
+        const MAX_TRAIL = 18;
+        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        if (!isTouchDevice) {
+          document.addEventListener("mousemove", (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+            customCursor.style.left = cursorX + "px";
+            customCursor.style.top = cursorY + "px";
+            trailPoints.push({ x: cursorX, y: cursorY, age: 0 });
+            if (trailPoints.length > MAX_TRAIL) trailPoints.shift();
+          });
+          document.addEventListener("mouseleave", () => {
+            trailPoints = [];
+            customCursor.style.opacity = "0";
+          });
+          document.addEventListener("mouseenter", () => {
+            customCursor.style.opacity = "1";
+          });
+
+          const hoverEls = document.querySelectorAll(
+            "a, button, .team-card, .value-card",
+          );
+          hoverEls.forEach((el) => {
+            el.addEventListener("mouseenter", () =>
+              customCursor.classList.add("pointer-hover"),
+            );
+            el.addEventListener("mouseleave", () =>
+              customCursor.classList.remove("pointer-hover"),
+            );
+          });
+          // Re-attach for dynamically added elements (none in this page, but safe)
+          const observer = new MutationObserver(() => {
+            document
+              .querySelectorAll("a, button, .team-card, .value-card")
+              .forEach((el) => {
+                if (!el.hasCursorListener) {
+                  el.hasCursorListener = true;
+                  el.addEventListener("mouseenter", () =>
+                    customCursor.classList.add("pointer-hover"),
+                  );
+                  el.addEventListener("mouseleave", () =>
+                    customCursor.classList.remove("pointer-hover"),
+                  );
+                }
+              });
+          });
+          observer.observe(document.body, { childList: true, subtree: true });
+        }
+
+        function drawTrail() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (isTouchDevice || trailPoints.length === 0) return;
+          for (let i = 0; i < trailPoints.length; i++) {
+            const point = trailPoints[i];
+            const ageRatio = i / trailPoints.length;
+            const radius = 2.5 + ageRatio * 6;
+            const alpha = 0.55 * (1 - ageRatio);
+            const r = 232,
+              g = 200 + Math.round(ageRatio * 30),
+              b = 155 + Math.round(ageRatio * 30);
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+            const gradient = ctx.createRadialGradient(
+              point.x,
+              point.y,
+              0,
+              point.x,
+              point.y,
+              radius,
+            );
+            gradient.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+            gradient.addColorStop(
+              0.5,
+              `rgba(${r - 20},${g - 15},${b - 10},${alpha * 0.5})`,
+            );
+            gradient.addColorStop(1, `rgba(${r - 30},${g - 20},${b - 15},0)`);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+          }
+          if (trailPoints.length > 0) {
+            const last = trailPoints[trailPoints.length - 1];
+            const glowGrad = ctx.createRadialGradient(
+              last.x,
+              last.y,
+              0,
+              last.x,
+              last.y,
+              20,
+            );
+            glowGrad.addColorStop(0, "rgba(232,213,163,0.45)");
+            glowGrad.addColorStop(0.6, "rgba(245,200,175,0.2)");
+            glowGrad.addColorStop(1, "rgba(245,200,175,0)");
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 20, 0, Math.PI * 2);
+            ctx.fillStyle = glowGrad;
+            ctx.fill();
+          }
+        }
+
+        function animateTrail() {
+          drawTrail();
+          if (trailPoints.length > 0) {
+            for (let i = trailPoints.length - 1; i >= 0; i--) {
+              trailPoints[i].age++;
+              if (trailPoints[i].age > MAX_TRAIL * 3) trailPoints.splice(i, 1);
+            }
+          }
+          requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        // Scroll fade-up
+        const fadeEls = document.querySelectorAll(".fade-up");
+        const fadeObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                fadeObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
+        );
+        fadeEls.forEach((el) => fadeObserver.observe(el));
+
+        // Navbar scroll effect
+        const navbar = document.getElementById("navbar");
+        window.addEventListener("scroll", () => {
+          if (window.scrollY > 50) navbar.classList.add("navbar-scrolled");
+          else navbar.classList.remove("navbar-scrolled");
+        });
+
+        // Mobile menu
+        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+        const bar1 = document.getElementById("bar1");
+        const bar2 = document.getElementById("bar2");
+        const bar3 = document.getElementById("bar3");
+        let menuOpen = false;
+        mobileMenuBtn.addEventListener("click", () => {
+          menuOpen = !menuOpen;
+          if (menuOpen) {
+            mobileMenu.classList.add("open");
+            bar1.style.transform = "rotate(45deg) translate(5px,5px)";
+            bar2.style.opacity = "0";
+            bar3.style.transform = "rotate(-45deg) translate(5px,-5px)";
+            bar3.style.width = "24px";
+          } else {
+            mobileMenu.classList.remove("open");
+            bar1.style.transform = "rotate(0) translate(0,0)";
+            bar2.style.opacity = "1";
+            bar3.style.transform = "rotate(0) translate(0,0)";
+            bar3.style.width = "16px";
+          }
+        });
+        mobileMenu.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            if (menuOpen) {
+              menuOpen = false;
+              mobileMenu.classList.remove("open");
+              bar1.style.transform = "rotate(0) translate(0,0)";
+              bar2.style.opacity = "1";
+              bar3.style.transform = "rotate(0) translate(0,0)";
+              bar3.style.width = "16px";
+            }
+          });
+        });
+
+        console.log("🌸 Aura About page ready.");
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aura — Contact Us</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: "#FEF9F3",
+              beige: "#F5ECD7",
+              peach: "#FDE2D4",
+              "peach-deep": "#FAD4C0",
+              sage: "#C5CFC0",
+              "sage-soft": "#DCE5D8",
+              gold: "#E8D5A3",
+              "gold-deep": "#D4B87A",
+              warmbrown: "#3D2E1E",
+              "warmbrown-light": "#5C4033",
+            },
+            fontFamily: {
+              serif: ["Playfair Display", "Georgia", "serif"],
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            borderRadius: {
+              "asymmetric-1": "40px 20px 60px 30px",
+              "asymmetric-2": "20px 50px 25px 45px",
+              form: "35px 15px 55px 25px",
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --cream: #fef9f3;
+        --beige: #f5ecd7;
+        --peach: #fde2d4;
+        --peach-deep: #fad4c0;
+        --sage: #c5cfc0;
+        --sage-soft: #dce5d8;
+        --gold: #e8d5a3;
+        --gold-deep: #d4b87a;
+        --warmbrown: #3d2e1e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background-color: var(--cream);
+        color: var(--warmbrown);
+        font-family: "Inter", system-ui, sans-serif;
+        cursor: none;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Custom cursor */
+      .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 99999;
+        background: radial-gradient(
+          circle,
+          rgba(232, 213, 163, 0.9) 0%,
+          rgba(250, 212, 192, 0.5) 40%,
+          transparent 70%
+        );
+        box-shadow:
+          0 0 25px 8px rgba(232, 213, 163, 0.55),
+          0 0 50px 18px rgba(250, 200, 175, 0.3);
+        transition:
+          width 0.15s ease,
+          height 0.15s ease,
+          background 0.2s ease;
+        transform: translate(-50%, -50%);
+        will-change: left, top;
+      }
+
+      .custom-cursor.pointer-hover {
+        width: 28px;
+        height: 28px;
+        background: radial-gradient(
+          circle,
+          rgba(212, 184, 122, 0.95) 0%,
+          rgba(245, 190, 165, 0.6) 40%,
+          transparent 70%
+        );
+        box-shadow:
+          0 0 35px 14px rgba(212, 184, 122, 0.65),
+          0 0 60px 24px rgba(245, 190, 165, 0.4);
+      }
+
+      #cursor-trail-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 99998;
+      }
+
+      @media (pointer: coarse) {
+        body {
+          cursor: auto;
+        }
+        .custom-cursor {
+          display: none;
+        }
+        #cursor-trail-canvas {
+          display: none;
+        }
+      }
+
+      .glass {
+        background: rgba(254, 249, 243, 0.55);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .glass-strong {
+        background: rgba(254, 249, 243, 0.75);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+      }
+
+      .shadow-peach-wide {
+        box-shadow:
+          0 30px 80px -20px rgba(245, 190, 170, 0.5),
+          0 10px 30px -8px rgba(210, 160, 140, 0.25);
+      }
+      .shadow-gold-wide {
+        box-shadow:
+          0 30px 80px -20px rgba(210, 185, 140, 0.45),
+          0 10px 30px -8px rgba(190, 165, 120, 0.25);
+      }
+
+      .fade-up {
+        opacity: 0;
+        transform: translateY(40px);
+        transition:
+          opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+          transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .fade-up.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .navbar-scrolled {
+        background: rgba(254, 249, 243, 0.8) !important;
+        backdrop-filter: blur(22px) !important;
+        -webkit-backdrop-filter: blur(22px) !important;
+        box-shadow: 0 4px 30px rgba(180, 160, 140, 0.15);
+      }
+
+      .mobile-menu {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      }
+      .mobile-menu.open {
+        max-height: 300px;
+      }
+
+      .input-field {
+        background: rgba(255, 255, 255, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        border-radius: 20px;
+        padding: 0.9rem 1.2rem;
+        transition: all 0.3s ease;
+        width: 100%;
+        color: var(--warmbrown);
+        font-size: 0.95rem;
+      }
+      .input-field:focus {
+        outline: none;
+        border-color: var(--gold-deep);
+        box-shadow: 0 0 0 3px rgba(212, 184, 122, 0.2);
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .input-error {
+        border-color: #e0a0a0 !important;
+        box-shadow: 0 0 0 3px rgba(220, 130, 130, 0.15) !important;
+      }
+      .error-text {
+        color: #c97a7a;
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+        display: none;
+      }
+      .error-text.visible {
+        display: block;
+      }
+      .success-message {
+        background: rgba(200, 220, 180, 0.5);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(150, 180, 140, 0.4);
+        color: #2d4a2d;
+        padding: 0.8rem 1.2rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        display: none;
+        margin-top: 1rem;
+        text-align: center;
+      }
+      .success-message.show {
+        display: block;
+      }
+      .cart-sidebar {
+        position: fixed;
+        top: 0;
+        right: -100%;
+        width: 100%;
+        max-width: 420px;
+        height: 100vh;
+        background: rgba(254, 249, 243, 0.95);
+        backdrop-filter: blur(32px);
+        -webkit-backdrop-filter: blur(32px);
+        box-shadow: -8px 0 40px rgba(180, 150, 120, 0.2);
+        transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        z-index: 10000;
+        display: flex;
+        flex-direction: column;
+        padding: 1.5rem;
+      }
+      .cart-sidebar.open {
+        right: 0;
+      }
+
+      .cart-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 9999;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .cart-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <!-- CURSOR TRAIL CANVAS -->
+    <canvas id="cursor-trail-canvas"></canvas>
+    <!-- CUSTOM CURSOR -->
+    <div class="custom-cursor" id="customCursor"></div>
+
+    <!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cartSidebar">
+    <div class="flex items-center justify-between mb-6">
+        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown">Your Cart</h2>
+        <button id="closeCartBtn" class="p-2 text-warmbrown-light hover:text-warmbrown transition-colors duration-200 cursor-pointer" style="cursor: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+    <div id="cartItemsContainer" class="flex-1 overflow-y-auto pr-1 space-y-4 mb-4">
+        <!-- Cart items injected by JS -->
+    </div>
+    <div class="border-t border-beige pt-4">
+        <div class="flex justify-between items-center mb-4">
+            <span class="text-lg font-semibold text-warmbrown">Total</span>
+            <span id="cartTotal" class="text-xl font-serif font-semibold text-warmbrown">$0.00</span>
+        </div>
+        <button class="w-full py-3 bg-gradient-to-r from-gold-deep to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold hover:shadow-peach-wide transition-all duration-300 hover:translate-y-[-2px] cursor-pointer" style="cursor: none;">
+            Checkout
+        </button>
+        <button id="clearCartBtn" class="w-full mt-3 py-2 text-sm text-warmbrown-light/70 hover:text-warmbrown transition-colors duration-200 underline cursor-pointer" style="cursor: none;">
+            Clear Cart
+        </button>
+    </div>
+</div>
+
+    <!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass transition-all duration-400">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <div class="flex items-center justify-between h-16 sm:h-18 lg:h-20">
+            <!-- Logo -->
+            <a href="index.html" class="flex items-center gap-2 group cursor-pointer" style="cursor: none;">
+                <span class="font-serif italic text-3xl sm:text-4xl font-semibold text-warmbrown tracking-tight select-none">Aura</span>
+                <span class="w-2 h-2 rounded-full bg-gold-deep opacity-70 group-hover:opacity-100 transition-opacity duration-300 ml-0.5"></span>
+            </a>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center gap-8 lg:gap-10">
+                <a href="index.html" class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer" style="cursor: none;">Home</a>
+                <a href="shop.html" class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer" style="cursor: none;">Shop</a>
+                <a href="about.html" class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer" style="cursor: none;">About</a>
+                <a href="contact.html" class="text-sm lg:text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 relative after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-gold-deep after:rounded-full after:transition-all after:duration-300 hover:after:w-full cursor-pointer" style="cursor: none;">Contact</a>
+            </div>
+
+            <!-- Cart Icon + Mobile Hamburger -->
+            <div class="flex items-center gap-4">
+                <!-- CART ICON WITH BADGE -->
+                <button id="cartIconBtn" class="relative p-2 cursor-pointer" style="cursor: none;" aria-label="Open cart">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-warmbrown-light hover:text-warmbrown transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z" />
+                    </svg>
+                    <span id="cartBadge" class="absolute -top-1 -right-1 bg-peach-deep text-warmbrown text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center shadow-sm transition-all duration-200 scale-0">0</span>
+                </button>
+
+                <!-- MOBILE HAMBURGER -->
+                <button id="mobileMenuBtn" class="md:hidden flex flex-col gap-1.5 p-2 cursor-pointer" style="cursor: none;" aria-label="Toggle menu">
+                    <span class="block w-6 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center" id="bar1"></span>
+                    <span class="block w-6 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center" id="bar2"></span>
+                    <span class="block w-4 h-0.5 bg-warmbrown rounded-full transition-all duration-300 origin-center ml-auto" id="bar3"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="mobile-menu md:hidden" id="mobileMenu">
+            <div class="flex flex-col gap-3 pb-5 pt-1">
+                <a href="index.html" class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer" style="cursor: none;">Home</a>
+                <a href="shop.html" class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer" style="cursor: none;">Shop</a>
+                <a href="about.html" class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer" style="cursor: none;">About</a>
+                <a href="contact.html" class="text-base font-medium text-warmbrown-light hover:text-warmbrown transition-colors duration-300 py-2 cursor-pointer" style="cursor: none;">Contact</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="pt-24 sm:pt-28 lg:pt-36 pb-16 sm:pb-20">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+        <!-- Page Header -->
+        <div class="text-center mb-12 sm:mb-16 fade-up">
+          <h1
+            class="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-warmbrown italic mb-3"
+          >
+            Get in Touch
+          </h1>
+          <p
+            class="text-warmbrown-light/70 text-base sm:text-lg max-w-xl mx-auto"
+          >
+            We'd love to hear from you. Reach out and we'll respond within 24
+            hours.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+          <!-- Contact Form Card -->
+          <div
+            class="glass-strong rounded-form shadow-peach-wide p-8 sm:p-10 fade-up"
+          >
+            <h2
+              class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown mb-6"
+            >
+              Send a Message
+            </h2>
+            <form id="contactForm" novalidate class="space-y-5">
+              <div>
+                <label
+                  class="block text-sm font-medium text-warmbrown-light mb-1.5"
+                  for="name"
+                  >Full Name</label
+                >
+                <input
+                  type="text"
+                  id="name"
+                  class="input-field"
+                  placeholder="Your name"
+                  autocomplete="name"
+                />
+                <p class="error-text" id="nameError">Please enter your name.</p>
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-medium text-warmbrown-light mb-1.5"
+                  for="email"
+                  >Email Address</label
+                >
+                <input
+                  type="email"
+                  id="email"
+                  class="input-field"
+                  placeholder="you@example.com"
+                  autocomplete="email"
+                />
+                <p class="error-text" id="emailError">
+                  Please enter a valid email address.
+                </p>
+              </div>
+              <div>
+                <label
+                  class="block text-sm font-medium text-warmbrown-light mb-1.5"
+                  for="message"
+                  >Message</label
+                >
+                <textarea
+                  id="message"
+                  rows="5"
+                  class="input-field"
+                  placeholder="Tell us what's on your mind..."
+                ></textarea>
+                <p class="error-text" id="messageError">
+                  Please enter a message.
+                </p>
+              </div>
+              <button
+                type="submit"
+                id="submitBtn"
+                class="w-full py-3.5 bg-gradient-to-r from-gold-deep to-peach-deep text-warmbrown font-semibold rounded-full shadow-gold-wide hover:shadow-peach-wide transition-all duration-300 hover:translate-y-[-2px] cursor-pointer flex items-center justify-center gap-2"
+                style="cursor: none"
+              >
+                <span>Send Message</span>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+              <div class="success-message" id="successMessage">
+                ✨ Thank you! Your message has been sent successfully. We'll be
+                in touch soon.
+              </div>
+            </form>
+          </div>
+
+          <!-- Contact Info & Map Column -->
+          <div
+            class="flex flex-col space-y-8 fade-up"
+            style="transition-delay: 0.1s"
+          >
+            <!-- Info Box -->
+            <div
+              class="glass-strong rounded-asymmetric-2 shadow-gold-wide p-8 sm:p-10"
+            >
+              <h2
+                class="font-serif text-2xl sm:text-3xl font-semibold text-warmbrown mb-6"
+              >
+                Aura Atelier
+              </h2>
+              <div class="space-y-5">
+                <div class="flex items-start gap-4">
+                  <span class="text-2xl mt-0.5">📍</span>
+                  <div>
+                    <p class="font-medium text-warmbrown">Address</p>
+                    <p class="text-warmbrown-light/75 text-sm">
+                      15 Rue des Parfums<br />Grasse, 06130<br />France
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-4">
+                  <span class="text-2xl mt-0.5">✉️</span>
+                  <div>
+                    <p class="font-medium text-warmbrown">Email</p>
+                    <a
+                      href="mailto:hello@auraparfum.com"
+                      class="text-warmbrown-light/75 text-sm hover:text-warmbrown transition-colors"
+                      >hello@auraparfum.com</a
+                    >
+                  </div>
+                </div>
+                <div class="flex items-start gap-4">
+                  <span class="text-2xl mt-0.5">📞</span>
+                  <div>
+                    <p class="font-medium text-warmbrown">Phone</p>
+                    <a
+                      href="tel:+33493000000"
+                      class="text-warmbrown-light/75 text-sm hover:text-warmbrown transition-colors"
+                      >+33 4 93 00 00 00</a
+                    >
+                  </div>
+                </div>
+                <div class="flex items-start gap-4">
+                  <span class="text-2xl mt-0.5">🕰️</span>
+                  <div>
+                    <p class="font-medium text-warmbrown">Hours</p>
+                    <p class="text-warmbrown-light/75 text-sm">
+                      Mon–Fri: 9:00 – 18:00<br />Sat: 10:00 – 16:00<br />Sun:
+                      Closed
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Map Placeholder -->
+            <div
+              class="relative rounded-3xl overflow-hidden shadow-peach-wide h-64 sm:h-72 lg:h-80 bg-beige/40"
+            >
+              <!-- Decorative map pattern -->
+              <div
+                class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-peach/30 via-cream/50 to-sage-soft/30"
+              >
+                <svg
+                  class="w-20 h-20 text-gold-deep/60"
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M12 2C8.134 2 5 5.134 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.866-3.134-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+                <span
+                  class="absolute bottom-4 right-6 text-sm text-warmbrown-light/70 font-medium bg-cream/80 px-3 py-1 rounded-full"
+                  >Map Location</span
+                >
+              </div>
+              <!-- Simulated streets grid -->
+              <div class="absolute inset-0 opacity-10 pointer-events-none">
+                <svg
+                  width="100%"
+                  height="100%"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <defs>
+                    <pattern
+                      id="grid"
+                      width="40"
+                      height="40"
+                      patternUnits="userSpaceOnUse"
+                    >
+                      <path
+                        d="M 40 0 L 0 0 0 40"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="0.5"
+                      />
+                    </pattern>
+                  </defs>
+                  <rect
+                    width="100%"
+                    height="100%"
+                    fill="url(#grid)"
+                    class="text-warmbrown"
+                  />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="py-10 sm:py-12 border-t border-beige/60 bg-cream">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 text-center">
+        <p
+          class="font-serif italic text-2xl sm:text-3xl text-warmbrown font-semibold mb-2"
+        >
+          Aura
+        </p>
+        <p class="text-xs sm:text-sm text-warmbrown-light/60 tracking-wide">
+          © 2026 Aura. All rights reserved.
+        </p>
+        <div
+          class="flex justify-center gap-6 mt-4 text-warmbrown-light/50 text-xs sm:text-sm"
+        >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Privacy</a
+          >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Terms</a
+          >
+          <a
+            href="#"
+            class="hover:text-warmbrown transition-colors duration-300 cursor-pointer"
+            style="cursor: none"
+            >Shipping</a
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="cart.js"></script>
+
+    <script>
+      (function () {
+        // ---------- Cursor Trail ----------
+        const canvas = document.getElementById("cursor-trail-canvas");
+        const ctx = canvas.getContext("2d");
+        const customCursor = document.getElementById("customCursor");
+        let cursorX = -100,
+          cursorY = -100;
+        let trailPoints = [];
+        const MAX_TRAIL = 18;
+        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+
+        function resizeCanvas() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas);
+
+        if (!isTouchDevice) {
+          document.addEventListener("mousemove", (e) => {
+            cursorX = e.clientX;
+            cursorY = e.clientY;
+            customCursor.style.left = cursorX + "px";
+            customCursor.style.top = cursorY + "px";
+            trailPoints.push({ x: cursorX, y: cursorY, age: 0 });
+            if (trailPoints.length > MAX_TRAIL) trailPoints.shift();
+          });
+          document.addEventListener("mouseleave", () => {
+            trailPoints = [];
+            customCursor.style.opacity = "0";
+          });
+          document.addEventListener("mouseenter", () => {
+            customCursor.style.opacity = "1";
+          });
+
+          const hoverEls = document.querySelectorAll(
+            "a, button, input, textarea, .glass-strong",
+          );
+          hoverEls.forEach((el) => {
+            el.addEventListener("mouseenter", () =>
+              customCursor.classList.add("pointer-hover"),
+            );
+            el.addEventListener("mouseleave", () =>
+              customCursor.classList.remove("pointer-hover"),
+            );
+          });
+          new MutationObserver(() => {
+            document
+              .querySelectorAll("a, button, input, textarea")
+              .forEach((el) => {
+                if (!el.hasCursorListener) {
+                  el.hasCursorListener = true;
+                  el.addEventListener("mouseenter", () =>
+                    customCursor.classList.add("pointer-hover"),
+                  );
+                  el.addEventListener("mouseleave", () =>
+                    customCursor.classList.remove("pointer-hover"),
+                  );
+                }
+              });
+          }).observe(document.body, { childList: true, subtree: true });
+        }
+
+        function drawTrail() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (isTouchDevice || trailPoints.length === 0) return;
+          for (let i = 0; i < trailPoints.length; i++) {
+            const point = trailPoints[i];
+            const ageRatio = i / trailPoints.length;
+            const radius = 2.5 + ageRatio * 6;
+            const alpha = 0.55 * (1 - ageRatio);
+            const r = 232,
+              g = 200 + Math.round(ageRatio * 30),
+              b = 155 + Math.round(ageRatio * 30);
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
+            const gradient = ctx.createRadialGradient(
+              point.x,
+              point.y,
+              0,
+              point.x,
+              point.y,
+              radius,
+            );
+            gradient.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+            gradient.addColorStop(
+              0.5,
+              `rgba(${r - 20},${g - 15},${b - 10},${alpha * 0.5})`,
+            );
+            gradient.addColorStop(1, `rgba(${r - 30},${g - 20},${b - 15},0)`);
+            ctx.fillStyle = gradient;
+            ctx.fill();
+          }
+          if (trailPoints.length > 0) {
+            const last = trailPoints[trailPoints.length - 1];
+            const glowGrad = ctx.createRadialGradient(
+              last.x,
+              last.y,
+              0,
+              last.x,
+              last.y,
+              20,
+            );
+            glowGrad.addColorStop(0, "rgba(232,213,163,0.45)");
+            glowGrad.addColorStop(0.6, "rgba(245,200,175,0.2)");
+            glowGrad.addColorStop(1, "rgba(245,200,175,0)");
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 20, 0, Math.PI * 2);
+            ctx.fillStyle = glowGrad;
+            ctx.fill();
+          }
+        }
+
+        function animateTrail() {
+          drawTrail();
+          if (trailPoints.length > 0) {
+            for (let i = trailPoints.length - 1; i >= 0; i--) {
+              trailPoints[i].age++;
+              if (trailPoints[i].age > MAX_TRAIL * 3) trailPoints.splice(i, 1);
+            }
+          }
+          requestAnimationFrame(animateTrail);
+        }
+        animateTrail();
+
+        // ---------- Scroll Fade-Up ----------
+        const fadeEls = document.querySelectorAll(".fade-up");
+        const fadeObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+                fadeObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.15, rootMargin: "0px 0px -60px 0px" },
+        );
+        fadeEls.forEach((el) => fadeObserver.observe(el));
+
+        // ---------- Navbar Scroll ----------
+        const navbar = document.getElementById("navbar");
+        window.addEventListener("scroll", () => {
+          if (window.scrollY > 50) navbar.classList.add("navbar-scrolled");
+          else navbar.classList.remove("navbar-scrolled");
+        });
+
+        // ---------- Mobile Menu ----------
+        const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+        const mobileMenu = document.getElementById("mobileMenu");
+        const bar1 = document.getElementById("bar1");
+        const bar2 = document.getElementById("bar2");
+        const bar3 = document.getElementById("bar3");
+        let menuOpen = false;
+        mobileMenuBtn.addEventListener("click", () => {
+          menuOpen = !menuOpen;
+          if (menuOpen) {
+            mobileMenu.classList.add("open");
+            bar1.style.transform = "rotate(45deg) translate(5px,5px)";
+            bar2.style.opacity = "0";
+            bar3.style.transform = "rotate(-45deg) translate(5px,-5px)";
+            bar3.style.width = "24px";
+          } else {
+            mobileMenu.classList.remove("open");
+            bar1.style.transform = "rotate(0) translate(0,0)";
+            bar2.style.opacity = "1";
+            bar3.style.transform = "rotate(0) translate(0,0)";
+            bar3.style.width = "16px";
+          }
+        });
+        mobileMenu.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => {
+            if (menuOpen) {
+              menuOpen = false;
+              mobileMenu.classList.remove("open");
+              bar1.style.transform = "rotate(0) translate(0,0)";
+              bar2.style.opacity = "1";
+              bar3.style.transform = "rotate(0) translate(0,0)";
+              bar3.style.width = "16px";
+            }
+          });
+        });
+
+        // ---------- Form Validation & Submission ----------
+        const form = document.getElementById("contactForm");
+        const nameInput = document.getElementById("name");
+        const emailInput = document.getElementById("email");
+        const messageInput = document.getElementById("message");
+        const nameError = document.getElementById("nameError");
+        const emailError = document.getElementById("emailError");
+        const messageError = document.getElementById("messageError");
+        const successMessage = document.getElementById("successMessage");
+        const submitBtn = document.getElementById("submitBtn");
+
+        function validateEmail(email) {
+          return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function showError(input, errorEl) {
+          input.classList.add("input-error");
+          errorEl.classList.add("visible");
+        }
+
+        function clearError(input, errorEl) {
+          input.classList.remove("input-error");
+          errorEl.classList.remove("visible");
+        }
+
+        function clearAllErrors() {
+          [nameInput, emailInput, messageInput].forEach((input) =>
+            input.classList.remove("input-error"),
+          );
+          [nameError, emailError, messageError].forEach((el) =>
+            el.classList.remove("visible"),
+          );
+        }
+
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          clearAllErrors();
+          successMessage.classList.remove("show");
+
+          let isValid = true;
+          const nameVal = nameInput.value.trim();
+          const emailVal = emailInput.value.trim();
+          const messageVal = messageInput.value.trim();
+
+          if (!nameVal) {
+            showError(nameInput, nameError);
+            isValid = false;
+          }
+          if (!emailVal) {
+            showError(emailInput, emailError);
+            isValid = false;
+          } else if (!validateEmail(emailVal)) {
+            showError(emailInput, emailError);
+            emailError.textContent = "Please enter a valid email address.";
+            isValid = false;
+          }
+          if (!messageVal) {
+            showError(messageInput, messageError);
+            isValid = false;
+          }
+
+          if (isValid) {
+            // Simulate sending
+            submitBtn.disabled = true;
+            submitBtn.innerHTML =
+              '<span>Sending...</span><svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>';
+
+            setTimeout(() => {
+              successMessage.classList.add("show");
+              form.reset();
+              submitBtn.disabled = false;
+              submitBtn.innerHTML =
+                '<span>Send Message</span><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>';
+
+              // Hide success message after 4 seconds
+              setTimeout(() => {
+                successMessage.classList.remove("show");
+              }, 4000);
+            }, 800);
+          }
+        });
+
+        // Real-time error clearing
+        nameInput.addEventListener("input", () =>
+          clearError(nameInput, nameError),
+        );
+        emailInput.addEventListener("input", () => {
+          clearError(emailInput, emailError);
+          emailError.textContent = "Please enter a valid email address.";
+        });
+        messageInput.addEventListener("input", () =>
+          clearError(messageInput, messageError),
+        );
+
+        console.log("🌸 Aura Contact page ready.");
+      })();
+    </script>
+  </body>
+</html>
